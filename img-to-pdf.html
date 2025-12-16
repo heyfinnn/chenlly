@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to PDF - Chenlly</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="img-to-pdf-page">
+            <div class="page-header">
+                <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+                <h2>Image to PDF Converter</h2>
+            </div>
+
+            <div class="upload-section">
+                <label for="file-input" class="upload-btn">
+                    <span>📤 Upload Gambar</span>
+                    <input type="file" id="file-input" accept="image/*" multiple>
+                </label>
+            </div>
+
+            <div class="filename-section">
+                <label for="filename-input">Nama File PDF:</label>
+                <input type="text" id="filename-input" placeholder="contoh: dokumen-saya" value="dokumen">
+            </div>
+
+            <div class="order-info" id="order-info" style="display: none;">
+                <p>📋 Urutan gambar akan menentukan urutan halaman di PDF</p>
+            </div>
+
+            <div class="images-container" id="images-container">
+                <p class="empty-message">Belum ada gambar yang diupload</p>
+            </div>
+
+            <div class="export-section">
+                <button class="export-btn" id="export-btn" disabled>Export ke PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div class="image-modal" id="image-modal">
+        <div class="modal-overlay" onclick="closeImageModal()"></div>
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeImageModal()">×</button>
+            <button class="modal-nav modal-nav-prev" id="modal-prev" onclick="navigateImage(-1)">‹</button>
+            <button class="modal-nav modal-nav-next" id="modal-next" onclick="navigateImage(1)">›</button>
+            <div class="modal-image-wrapper">
+                <img id="modal-image" src="" alt="Preview">
+            </div>
+            <div class="modal-info">
+                <div class="modal-image-name" id="modal-image-name"></div>
+                <div class="modal-image-index" id="modal-image-index"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

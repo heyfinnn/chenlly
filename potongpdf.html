@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potong PDF - Chenlly</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- pdf-lib -->
+    <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="img-to-pdf-page">
+            <div class="page-header">
+                <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+                <h2>Potong Halaman PDF</h2>
+            </div>
+
+            <!-- Upload PDF -->
+            <div class="upload-section">
+                <label class="upload-btn">
+                    📤 Upload PDF
+                    <input type="file" id="pdfInput" accept="application/pdf" hidden>
+                </label>
+            
+                <!-- STATUS PDF -->
+                <p id="pdfStatus" style="margin-top:12px; font-size:0.9rem; color:#888;">
+                    ❌ Belum ada PDF yang diupload
+                </p>
+            </div>
+
+            <div class="filename-section">
+                <label>Masukkan nama file hasil:</label>
+                <input type="text" id="outputName" placeholder="contoh: potongan-pdf" >
+            
+                <label style="margin-top:10px;">Potong dari halaman:</label>
+                <input type="number" id="startPage" placeholder="Contoh: 1">
+            
+                <label style="margin-top:10px;">Sampai halaman:</label>
+                <input type="number" id="endPage" placeholder="Contoh: 5">
+            
+                <p style="margin-top:10px; font-size:0.9rem; color:#666;">
+                    ⚠️ Masukkan halaman PDF-nya, bukan halaman kertasnya
+                </p>
+            </div>
+
+            <div class="export-section">
+                <button class="export-btn" id="cutBtn" disabled>Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="potongpdf.js"></script>
+</body>
+</html>
