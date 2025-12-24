@@ -363,7 +363,14 @@ body {
 
 .upload-section {
     margin-bottom: 25px;
+} 
+
+.upload-section,
+.preview-wrapper {
+    position: relative;
+    z-index: 1;
 }
+
 
 .upload-btn {
     display: inline-block;
@@ -850,9 +857,62 @@ body {
 
 /* Fix preview aneh di pojok kiri bawah */
 .image-modal {
-    display: none !important;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
 }
 
-.image-modal img {
-    display: block;
+.image-modal.show {
+    display: flex;
+}
+
+#modal-image {
+    max-width: 85vw;
+    max-height: 80vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #ff6bb5;
+    border: none;
+    color: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.image-preview {
+    cursor: zoom-in;
+    pointer-events: auto;
+    position: relative;
+    z-index: 5;
+}
+
+.image-preview {
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+.image-item {
+    pointer-events: auto;
+}
+
+@media (max-width: 768px) {
+    #modal-image {
+        max-width: 92vw;
+        max-height: 75vh;
+    }
 }

@@ -38,37 +38,45 @@ function addImage(file) {
 // Render all images
 function renderImages() {
     const orderInfo = document.getElementById('order-info');
-    
+
     if (images.length === 0) {
         imagesContainer.innerHTML = '<p class="empty-message">Belum ada gambar yang diupload</p>';
         if (orderInfo) orderInfo.style.display = 'none';
         return;
     }
-    
+
     if (orderInfo) orderInfo.style.display = 'block';
 
     imagesContainer.innerHTML = images.map((img, index) => {
         const isFirst = index === 0;
         const isLast = index === images.length - 1;
         const positionLabel = isFirst ? 'Awal' : isLast ? 'Akhir' : '';
-        
+
         return `
         <div class="image-item" data-id="${img.id}" draggable="true">
             <div class="image-order-badge">
                 <span class="order-number">${index + 1}</span>
                 ${positionLabel ? `<span class="position-label ${isFirst ? 'label-first' : 'label-last'}">${positionLabel}</span>` : ''}
             </div>
-            <img src="${img.preview}" alt="${img.name}" class="image-preview" onclick="openImageModal(${index})" style="cursor: pointer;">
+
+            <img
+                src="${img.preview}"
+                class="image-preview"
+                data-src="${img.preview}"
+                draggable="false"
+            >
+
             <div class="image-info">
                 <div class="image-name">${img.name}</div>
                 <div class="image-size">${img.size}</div>
             </div>
+
             <div class="image-actions">
                 <button class="action-btn btn-move" onclick="moveImage(${index}, 'up')" ${index === 0 ? 'disabled' : ''}>↑</button>
                 <button class="action-btn btn-move" onclick="moveImage(${index}, 'down')" ${index === images.length - 1 ? 'disabled' : ''}>↓</button>
                 <label class="action-btn btn-change">
                     Change
-                    <input type="file" accept="image/*" style="display: none;" onchange="changeImage(${index}, this)">
+                    <input type="file" accept="image/*" style="display:none" onchange="changeImage(${index}, this)">
                 </label>
                 <button class="action-btn btn-delete" onclick="deleteImage(${index})">Delete</button>
             </div>
@@ -76,9 +84,18 @@ function renderImages() {
         `;
     }).join('');
 
-    // Add drag and drop functionality
+    // ✅ INI BAGIAN PENTING (WAJIB ADA)
+    document.querySelectorAll('.image-preview').forEach(img => {
+        img.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openModal(img.dataset.src);
+        });
+    });
+
     addDragAndDrop();
 }
+
 
 // Move image up or down
 function moveImage(index, direction) {
@@ -202,45 +219,65 @@ function updateExportButton() {
 }
 
 // Export to PDF
+// Export to PDF (AUTO COMPRESS)
 exportBtn.addEventListener('click', async () => {
     if (images.length === 0) return;
 
     exportBtn.disabled = true;
-    exportBtn.textContent = 'Membuat PDF...';
+    exportBtn.textContent = 'Mengompres & Membuat PDF...';
 
     try {
         const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'a4'
-        });
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
 
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const margin = 0;
-        const contentWidth = pdfWidth - (margin * 2);
-        const contentHeight = pdfHeight - (margin * 2);
+        
 
         for (let i = 0; i < images.length; i++) {
-            if (i > 0) {
-                pdf.addPage();
-            }
+            if (i > 0) pdf.addPage();
+
+            const compressedImage = await compressImage(
+                images[i].preview,
+                1600,   // max width
+                0.7     // quality
+            );
 
             const img = new Image();
-            img.src = images[i].preview;
+            img.src = compressedImage;
 
-            await new Promise((resolve) => {
+            await new Promise(resolve => {
                 img.onload = () => {
-                    const imgWidth = img.width;
-                    const imgHeight = img.height;
-                    const ratio = Math.min(contentWidth / imgWidth, contentHeight / imgHeight);
-                    const scaledWidth = imgWidth * ratio;
-                    const scaledHeight = imgHeight * ratio;
-                    const x = (pdfWidth - scaledWidth) / 2;
-                    const y = (pdfHeight - scaledHeight) / 2;
+                    const pageRatio = pdfWidth / pdfHeight;
+                    const imgRatio = img.width / img.height;
 
-                    pdf.addImage(images[i].preview, 'JPEG', x, y, scaledWidth, scaledHeight);
+                    let w, h, x, y;
+
+                    if (imgRatio > pageRatio) {
+                        // gambar lebih lebar → full width
+                        w = pdfWidth;
+                        h = pdfWidth / imgRatio;
+                        x = 0;
+                        y = (pdfHeight - h) / 2;
+                    } else {
+                        // gambar lebih tinggi → full height
+                        h = pdfHeight;
+                        w = pdfHeight * imgRatio;
+                        y = 0;
+                        x = (pdfWidth - w) / 2;
+                    }
+
+
+                    pdf.addImage(
+                        compressedImage,
+                        'JPEG',
+                        x,
+                        y,
+                        w,
+                        h,
+                        undefined,
+                        'FAST'
+                    );
                     resolve();
                 };
             });
@@ -249,63 +286,63 @@ exportBtn.addEventListener('click', async () => {
         const filename = filenameInput.value.trim() || 'dokumen';
         pdf.save(`${filename}.pdf`);
 
-        exportBtn.textContent = 'Export ke PDF';
-        exportBtn.disabled = false;
-    } catch (error) {
-        console.error('Error creating PDF:', error);
-        alert('Terjadi kesalahan saat membuat PDF. Silakan coba lagi.');
-        exportBtn.textContent = 'Export ke PDF';
-        exportBtn.disabled = false;
+    } catch (err) {
+        alert('Gagal membuat PDF');
+        console.error(err);
     }
+
+    exportBtn.textContent = 'Export ke PDF';
+    exportBtn.disabled = false;
 });
 
-// Image Modal Functions
-let currentModalIndex = 0;
 
-function openImageModal(index) {
-    currentModalIndex = index;
-    const modal = document.getElementById('image-modal');
-    const modalImage = document.getElementById('modal-image');
-    const modalImageName = document.getElementById('modal-image-name');
-    const modalImageIndex = document.getElementById('modal-image-index');
-    const modalPrev = document.getElementById('modal-prev');
-    const modalNext = document.getElementById('modal-next');
-    
-    if (images.length > 0 && index >= 0 && index < images.length) {
-        modalImage.src = images[index].preview;
-        modalImageName.textContent = images[index].name;
-        modalImageIndex.textContent = `Gambar ${index + 1} dari ${images.length}`;
-        
-        // Show/hide navigation buttons
-        modalPrev.style.display = index === 0 ? 'none' : 'flex';
-        modalNext.style.display = index === images.length - 1 ? 'none' : 'flex';
-        
-        modal.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-    }
+// kompres image pdf
+// Compress image before PDF (reduce size)
+function compressImage(src, maxWidth = 1600, quality = 0.7) {
+    return new Promise(resolve => {
+        const img = new Image();
+        img.src = src;
+
+        img.onload = () => {
+            let { width, height } = img;
+
+            if (width > maxWidth) {
+                height *= maxWidth / width;
+                width = maxWidth;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+    });
 }
 
-function closeImageModal() {
-    const modal = document.getElementById('image-modal');
-    modal.style.display = 'none';
-    document.body.style.overflow = 'auto';
+
+// preview image
+const modal = document.getElementById('image-modal');
+const modalImg = document.getElementById('modal-image');
+const closeModalBtn = document.getElementById('close-modal');
+
+// buka modal
+function openModal(src) {
+    modalImg.src = src;
+    modal.classList.add('show');
+    document.body.style.overflow = 'hidden';
 }
 
-function navigateImage(direction) {
-    const newIndex = currentModalIndex + direction;
-    if (newIndex >= 0 && newIndex < images.length) {
-        openImageModal(newIndex);
-    }
+// tutup modal
+function closeModal() {
+    modal.classList.remove('show');
+    modalImg.src = '';
+    document.body.style.overflow = '';
 }
 
-// Close modal on Escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeImageModal();
-    } else if (e.key === 'ArrowLeft' && currentModalIndex > 0) {
-        navigateImage(-1);
-    } else if (e.key === 'ArrowRight' && currentModalIndex < images.length - 1) {
-        navigateImage(1);
-    }
-});
-
+// event close
+closeModalBtn.addEventListener('click', closeModal);
+modal.querySelector('.modal-overlay').addEventListener('click', closeModal);

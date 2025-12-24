@@ -41,22 +41,17 @@
         </div>
     </div>
 
-    <!-- Image Preview Modal -->
+    
+
+    <!-- MODAL ZOOM -->
     <div class="image-modal" id="image-modal">
-        <div class="modal-overlay" onclick="closeImageModal()"></div>
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeImageModal()">×</button>
-            <button class="modal-nav modal-nav-prev" id="modal-prev" onclick="navigateImage(-1)">‹</button>
-            <button class="modal-nav modal-nav-next" id="modal-next" onclick="navigateImage(1)">›</button>
-            <div class="modal-image-wrapper">
-                <img id="modal-image" src="" alt="Preview">
-            </div>
-            <div class="modal-info">
-                <div class="modal-image-name" id="modal-image-name"></div>
-                <div class="modal-image-index" id="modal-image-index"></div>
-            </div>
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-box">
+            <button class="modal-close" id="close-modal">×</button>
+            <img id="modal-image" src="">
         </div>
     </div>
+    
 
     <script src="script.js"></script>
 </body>
